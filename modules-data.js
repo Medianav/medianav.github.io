@@ -1,6 +1,6 @@
 // =========================================================================
 // MASTER DATA EKSTERNAL PORTAL OTOLAB SMK
-// Diperbarui pada: 25/11/2026, 14.26.22
+// Diperbarui pada: 4/12/2026, 22.22.40
 // =========================================================================
 
 window.OTOLAB_MASTER_DATA = [
@@ -299,6 +299,49 @@ window.OTOLAB_MASTER_DATA = [
             "Mekanisme Katup (Valvetrain), Profil Noken & Rasio Camshaft 1:2",
             "Simulasi Perubahan Geometri Bore, Stroke & Compression Ratio",
             "Grafik Telemetri Fisika Real-Time & 6 Skenario Gangguan Mesin"
+        ],
+        "hint": ""
+    },
+    {
+        "id": "simulasi-sistem-induksi-udara-pak-5791",
+        "section": "simulasi",
+        "group": "simulasi",
+        "classLabel": "Simulasi CAD 3D",
+        "badgeColor": "emerald",
+        "icon": "fa-cube",
+        "thumbnail": "https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEiZ6uSzKPUGNKjiEBzoK_GSNHWv7r3tPNUrOTiDg0R63wskP8abiq1pyhxwTL90cuHjnnwPQLrvL77-W_LDiu2vwRkGSgcjbrxwN-lwJOT2Edt0HQ6fSnkswUg0upHqP3UU7tCBv7ILXTTfEn2PJDtH5Fp8o5ZpiNScj3BXS6ASJSJyBfjE8L12izGizCU/s1600/Screenshot%202026-12-04%20221421.png",
+        "title": "Sistem Induksi Udara Paksa: Turbocharger dan Supercharger",
+        "subtitle": "Analisis Forced Induction Mesin 2.0L DOHC, Aliran Fluida, Grafik Dinamometer & Simulasi Balap",
+        "defaultFile": "turbocharger-dan-supercharger",
+        "desc": "Laboratorium virtual 3D CAD interaktif yang membandingkan langsung sistem induksi paksa Turbocharger (exhaust-driven) dan Twin-Screw Supercharger (crank-driven belt) pada mesin Inline-4 2.0L Pentroof DOHC. Dilengkapi mode Cutaway, Exploded View, animasi aliran fluida & gas ruang bakar 4-langkah, inspeksi komponen 3D, telemetri real-time, grafik dinamometer, serta simulasi balap kendaraan.",
+        "badges": [
+            "Turbocharger",
+            "Supercharger",
+            "Forced Induction",
+            "Sistem Induksi Udara",
+            "Mesin DOHC",
+            "Simulasi 3D CAD"
+        ],
+        "highlights": [
+            {
+                "label": "Spesifikasi Mesin",
+                "value": "2.0L Inline-4 Pentroof DOHC (16-Valve)"
+            },
+            {
+                "label": "Mode Lab & Visual",
+                "value": "Full 3D, Cutaway, Exploded, Airflow & Race Sim"
+            },
+            {
+                "label": "Analisis Performa",
+                "value": "Boost, Turbo Lag, IAT, Torsi/HP & Parasitic Loss"
+            }
+        ],
+        "topics": [
+            "Perbandingan Prinsip Kerja Turbocharger (Exhaust-Driven) vs Twin-Screw Supercharger (Crank-Driven 2.25:1)",
+            "Konstruksi Mesin Inline-4 2.0L Pentroof DOHC (±18° Inclined Valves, Firing Order 1-3-4-2 & Slider-Crank)",
+            "Analisis Fenomena Turbo Lag, Wastegate Actuator, Bypass Valve & Fungsi Air-to-Air Intercooler",
+            "Pembacaan Grafik Dinamometer Real-Time (Torsi, Horsepower, Tekanan Boost, Suhu Intake & Parasitic Power Loss)",
+            "Pengujian Karakteristik Akselerasi Kendaraan pada Berbagai Skenario Lintasan (Drag 100–400 m, Rolling Start & Highway)"
         ],
         "hint": ""
     },
