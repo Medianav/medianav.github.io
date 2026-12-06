@@ -1,6 +1,6 @@
 // =========================================================================
 // MASTER DATA EKSTERNAL PORTAL OTOLAB SMK
-// Diperbarui pada: 4/12/2026, 22.24.11
+// Diperbarui pada: 6/12/2026, 19.32.53
 // =========================================================================
 
 window.OTOLAB_MASTER_DATA = [
@@ -303,13 +303,57 @@ window.OTOLAB_MASTER_DATA = [
         "hint": ""
     },
     {
+        "id": "simulasi-mekanisme-katup-mesin-4--8887",
+        "section": "simulasi",
+        "group": "simulasi",
+        "classLabel": "Simulasi CAD 3D",
+        "badgeColor": "emerald",
+        "icon": "fa-cube",
+        "thumbnail": "https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEg6NmqTDXPV3y5hIIt91SfZ4pftphz5Q7JZDFKo9o6KZ4UOYTQgssvB-z7tZE8pvlqjkNj5RuVxCCo1UH80j38PoY0SnnJWm1hXncXrWyq1TDFm-Y_0Im1XeLyEyS8FEsIvWYmtk3uMLa17xBGqn4MrD9lpydmuvcEATmR_cE6QVps0WEMybiuXGg7O5Yc/s1600/Screenshot%202026-12-06%20192726.png",
+        "title": "Mekanisme Katup Mesin 4-Tak (OHV vs SOHC vs DOHC)",
+        "subtitle": "Analisis Konstruksi Valvetrain, Kinematika Cam-Follower, Grafik Lift & Diagnosa Gangguan Katup",
+        "defaultFile": "mekanisme-katup",
+        "desc": "Laboratorium virtual 3D CAD interaktif untuk menganalisis dan membandingkan mekanisme penggerak katup mesin 4-tak siklus 720° pada konfigurasi OHV (Pushrod), SOHC (Single Overhead Cam), dan DOHC (Dual Overhead Cam 4-Valve Pentroof). Dilengkapi 9 mode tampilan 3D (termasuk Cutaway, Exploded View, dan Side-by-Side), inspeksi komponen valvetrain, 5 grafik kinematika real-time, 10 skenario eksperimen, serta 10 simulasi gangguan mekanis katup.",
+        "badges": [
+            "Mekanisme Katup",
+            "Valvetrain",
+            "Mesin OHV",
+            "Mesin SOHC",
+            "Mesin DOHC",
+            "Camshaft",
+            "Simulasi 3D CAD"
+        ],
+        "highlights": [
+            {
+                "label": "Konfigurasi Katup",
+                "value": "OHV, SOHC & DOHC (Rasio Cam 1:2)"
+            },
+            {
+                "label": "Mode Tampilan 3D",
+                "value": "9 Mode (Normal, Cutaway, Exploded & Side-by-Side)"
+            },
+            {
+                "label": "Laboratorium Uji",
+                "value": "10 Eksperimen, 10 Preset & 10 Gangguan"
+            }
+        ],
+        "topics": [
+            "Perbandingan Konstruksi & Jalur Transmisi Gerak Mekanisme Katup OHV, SOHC, dan DOHC",
+            "Sinkronisasi Putaran Crankshaft terhadap Camshaft (Rasio 2:1) dalam Siklus 4-Tak 720°",
+            "Analisis Profil Cam Lobe, Rocker Ratio, Valve Lift, Valve Duration & Valve Overlap",
+            "Pembacaan Telemetri & Grafik Kinematika (Posisi Piston, Kecepatan, Valve Lift & Polar Timing Diagram)",
+            "Simulasi & Diagnosa 10 Gangguan Valvetrain (Valve Float, Celah Katup, Cam Aus, Pushrod Bengkok & Timing Lompat)"
+        ],
+        "hint": ""
+    },
+    {
         "id": "simulasi-sistem-induksi-udara-pak-5791",
         "section": "simulasi",
         "group": "simulasi",
         "classLabel": "Simulasi CAD 3D",
         "badgeColor": "emerald",
         "icon": "fa-cube",
-        "thumbnail": "https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEiZ6uSzKPUGNKjiEBzoK_GSNHWv7r3tPNUrOTiDg0R63wskP8abiq1pyhxwTL90cuHjnnwPQLrvL77-W_LDiu2vwRkGSgcjbrxwN-lwJOT2Edt0HQ6fSnkswUg0upHqP3UU7tCBv7ILXTTfEn2PJDtH5Fp8o5ZpiNScj3BXS6ASJSJyBfjE8L12izGizCU/s1600/Screenshot%202026-12-04%20221421.png",
+        "thumbnail": "https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEhUl9hrym-LRn2yUTwIwdReOfslogT0nr0iBmIM-qn4l2_uA_hNywJXiiG77plNF9G4eO0beEhFj-ucnWs4432PPR3a99_1YjeRRGcvNspSl6lYgfxQQZfvB5T8NJEq2qNBO59MH3fxUQ7dU9bG9me8YLsJXtcshPfrkpe4aBYmQp2nhwf_bVNj-hUUjHU/s1600/Screenshot%202026-12-06%20190433.png",
         "title": "Sistem Induksi Udara Paksa: Turbocharger dan Supercharger",
         "subtitle": "Analisis Forced Induction Mesin 2.0L DOHC, Aliran Fluida, Grafik Dinamometer & Simulasi Balap",
         "defaultFile": "turbocharger-dan-supercharger",
