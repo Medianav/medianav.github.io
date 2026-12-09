@@ -1,6 +1,6 @@
 // =========================================================================
 // MASTER DATA EKSTERNAL PORTAL OTOLAB SMK
-// Diperbarui pada: 9/12/2026, 08.56.28
+// Diperbarui pada: 9/12/2026, 08.57.30
 // =========================================================================
 
 window.OTOLAB_MASTER_DATA = [
@@ -259,7 +259,7 @@ window.OTOLAB_MASTER_DATA = [
         "badgeColor": "emerald",
         "icon": "fa-cube",
         "thumbnail": "https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEh_Hor-ztj0pRV2k3wy0tDuQMGbtw5WX9Vs43GAVRwgFTSwd7JstjHlXQMSOKNthq3mnQr0_vbiCAFkatfwcMZF-i46xEznavpQMreJR1k9vV9eKsGllWMIJEGfrsOGi2iE1rKQrcLO887-PRJrVmniQbYLJqPWQRziCRRKvlRJyWAXJWQoseRRBWz4Zt4/s1600/Screenshot%202026-12-09%20084227.png",
-        "title": "Sistem Transmisi Otomatis Konvensional (4-Kecepatan) dengan Torque Converter",
+        "title": "Sistem Transmisi Otomatis Konvensional (4-Kecepatan)",
         "subtitle": "Analisis Konverter Torsi (Torque Converter), Planetary Gear Set, Kopling Multi-Pelat & Aliran Tenaga",
         "defaultFile": "simulasi-transmisi-otomatis",
         "desc": "Laboratorium virtual 3D CAD interaktif untuk mempelajari konstruksi dan cara kerja transmisi otomatis konvensional 4-kecepatan (Overdrive + Simpson Planetary Gear Train). Dilengkapi simulasi Torque Converter (Impeller, Turbine, Stator One-Way Clutch & Lock-Up Clutch), Gerotor Oil Pump, kopling multi-pelat (C0, C1, C2), rem & brake band (B0, B1, B2), 9 mode tampilan 3D (Cutaway, Exploded View, Wireframe, dll.), visualisasi aliran fluida ATF, serta telemetri kinematika real-time.",
