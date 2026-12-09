@@ -1,6 +1,6 @@
 // =========================================================================
 // MASTER DATA EKSTERNAL PORTAL OTOLAB SMK
-// Diperbarui pada: 6/12/2026, 19.32.53
+// Diperbarui pada: 9/12/2026, 08.56.28
 // =========================================================================
 
 window.OTOLAB_MASTER_DATA = [
@@ -250,6 +250,49 @@ window.OTOLAB_MASTER_DATA = [
             "10 Skenario Kerusakan (Masuk Angin, Kebocoran Pipa, Kampas Aus, dll)"
         ],
         "hint": "Buka modul sistem-kopling.html lalu pilih sub-tab \"Mekanisme\" untuk meluncurkan Simulator CAD 3D layar penuh."
+    },
+    {
+        "id": "simulasi-transmisi-otomatis-konve-0102",
+        "section": "simulasi",
+        "group": "simulasi",
+        "classLabel": "Simulasi CAD 3D",
+        "badgeColor": "emerald",
+        "icon": "fa-cube",
+        "thumbnail": "https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEh_Hor-ztj0pRV2k3wy0tDuQMGbtw5WX9Vs43GAVRwgFTSwd7JstjHlXQMSOKNthq3mnQr0_vbiCAFkatfwcMZF-i46xEznavpQMreJR1k9vV9eKsGllWMIJEGfrsOGi2iE1rKQrcLO887-PRJrVmniQbYLJqPWQRziCRRKvlRJyWAXJWQoseRRBWz4Zt4/s1600/Screenshot%202026-12-09%20084227.png",
+        "title": "Sistem Transmisi Otomatis Konvensional (4-Kecepatan) dengan Torque Converter",
+        "subtitle": "Analisis Konverter Torsi (Torque Converter), Planetary Gear Set, Kopling Multi-Pelat & Aliran Tenaga",
+        "defaultFile": "simulasi-transmisi-otomatis",
+        "desc": "Laboratorium virtual 3D CAD interaktif untuk mempelajari konstruksi dan cara kerja transmisi otomatis konvensional 4-kecepatan (Overdrive + Simpson Planetary Gear Train). Dilengkapi simulasi Torque Converter (Impeller, Turbine, Stator One-Way Clutch & Lock-Up Clutch), Gerotor Oil Pump, kopling multi-pelat (C0, C1, C2), rem & brake band (B0, B1, B2), 9 mode tampilan 3D (Cutaway, Exploded View, Wireframe, dll.), visualisasi aliran fluida ATF, serta telemetri kinematika real-time.",
+        "badges": [
+            "Transmisi Otomatis",
+            "Torque Converter",
+            "Planetary Gear",
+            "Kopling Multi-Pelat",
+            "Sistem Pemindah Tenaga",
+            "Simulasi 3D CAD"
+        ],
+        "highlights": [
+            {
+                "label": "Posisi & Gigi",
+                "value": "P, R, N, D (Gigi 1–4 Overdrive), 2 & L"
+            },
+            {
+                "label": "Sub-Sistem 3D",
+                "value": "Torque Converter, Gerotor Pump, OD & Simpson Planetary"
+            },
+            {
+                "label": "Mode & Skenario",
+                "value": "9 Mode CAD 3D, 6 Skenario TC & Matriks Aktuator"
+            }
+        ],
+        "topics": [
+            "Prinsip Kerja Konverter Torsi Hidrodinamis (Impeller, Turbine, Stator One-Way Clutch & Lock-Up Clutch/TCC)",
+            "Fase Kerja Torque Converter (Engine Idle/Stall, Torque Multiplication, Coupling & Lock-Up 0% Slip)",
+            "Konstruksi & Kinematika Overdrive Planetary (26T/16T/58T) dan Simpson Compound Planetary (30T/20T/70T)",
+            "Fungsi Kopling Multi-Pelat (C0, C1, C2), Brake Band (B1), Multi-Plate Brake (B0, B2), Sprag Clutch (F1) & Parking Pawl",
+            "Analisis Jalur Aliran Tenaga (Power Flow), Sirkuit Tekanan Hidrolik ATF & Matriks Aktuator pada Setiap Posisi Tuas"
+        ],
+        "hint": ""
     },
     {
         "id": "simulasi-simulasi-3d-cad-perbandi-2312",
