@@ -1,6 +1,6 @@
 // =========================================================================
 // MASTER DATA EKSTERNAL PORTAL OTOLAB SMK
-// Diperbarui pada: 9/12/2026, 08.57.30
+// Diperbarui pada: 14/12/2026, 14.49.29
 // =========================================================================
 
 window.OTOLAB_MASTER_DATA = [
@@ -258,7 +258,7 @@ window.OTOLAB_MASTER_DATA = [
         "classLabel": "Simulasi CAD 3D",
         "badgeColor": "emerald",
         "icon": "fa-cube",
-        "thumbnail": "https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEh_Hor-ztj0pRV2k3wy0tDuQMGbtw5WX9Vs43GAVRwgFTSwd7JstjHlXQMSOKNthq3mnQr0_vbiCAFkatfwcMZF-i46xEznavpQMreJR1k9vV9eKsGllWMIJEGfrsOGi2iE1rKQrcLO887-PRJrVmniQbYLJqPWQRziCRRKvlRJyWAXJWQoseRRBWz4Zt4/s1600/Screenshot%202026-12-09%20084227.png",
+        "thumbnail": "https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEiYlPCH9iasnbkeKvSHKD5N_q_T8j7idRO3K0dsaCeEz-hfcAFwAiJY2AZYj8d-kzcCZCTaNVR2oX3pxqaGZSKohffU1w_qlQ_FZgrc_ACSqZEPpMpOVULUIBqpdqnJH65oIQD8obZp_6OA-2WwWCo04mn73-40Gd9Gxq0-uJLnR7Q7W4krDeu8RxubRhQ/s1600/Screenshot%202026-12-14%20144739.png",
         "title": "Sistem Transmisi Otomatis Konvensional (4-Kecepatan)",
         "subtitle": "Analisis Konverter Torsi (Torque Converter), Planetary Gear Set, Kopling Multi-Pelat & Aliran Tenaga",
         "defaultFile": "simulasi-transmisi-otomatis",
