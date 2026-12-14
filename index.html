@@ -119,12 +119,40 @@
             height: 0;
         }
         /* Anti scroll-chaining pada backdrop modal & penguncian scroll halaman belakang */
-        .modal-backdrop-lock {
-            overscroll-behavior: contain;
-        }
         body.modal-open {
             overflow: hidden;
             overscroll-behavior: none;
+        }
+        /* Hentikan animasi & transisi latar serta isolasi layer GPU saat modal terbuka agar backdrop-blur tetap ringan */
+        body.modal-open .animate-pulse {
+            animation-play-state: paused !important;
+        }
+        body.modal-open header,
+        body.modal-open main,
+        body.modal-open footer {
+            pointer-events: none;
+        }
+        body.modal-open main *,
+        body.modal-open footer * {
+            transition: none !important;
+        }
+        .modal-underlay-paused,
+        .modal-underlay-paused * {
+            transition: none !important;
+            animation: none !important;
+        }
+        .modal-backdrop-lock {
+            overscroll-behavior: contain;
+            transform: translateZ(0);
+            isolation: isolate;
+        }
+        .modal-scroll-isolated {
+            contain: layout style paint;
+            transform: translateZ(0);
+            will-change: scroll-position;
+        }
+        .highlight-editor-row {
+            contain: layout style;
         }
         /* Custom scrollbar halaman utama */
         ::-webkit-scrollbar {
@@ -143,14 +171,17 @@
         }
         /* Smooth Drag & Drop untuk Kartu Master Data */
         .master-grid-card {
+            contain: layout style paint;
             transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1),
                         box-shadow 0.22s ease,
                         border-color 0.22s ease,
                         opacity 0.2s ease;
-            will-change: transform;
         }
         .master-grid-card:hover {
             transform: translateY(-2px);
+        }
+        .master-grid-card.master-card-flipping {
+            will-change: transform;
         }
         .master-drag-placeholder {
             opacity: 0.28 !important;
@@ -715,7 +746,7 @@
     <!-- MODAL 3: MANAJEMEN MASTER DATA MODUL & GITHUB API (NO SCROLLBAR)      -->
     <!-- ===================================================================== -->
     <div id="modal-master-manager" class="modal-backdrop-lock fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/85 backdrop-blur-md p-3 sm:p-4">
-        <div class="glass-panel rounded-3xl max-w-5xl w-full max-h-[92vh] flex flex-col border border-slate-700 shadow-2xl overflow-hidden">
+        <div class="glass-panel rounded-3xl max-w-5xl w-full max-h-[92vh] flex flex-col border border-slate-700 shadow-2xl overflow-hidden" style="isolation: isolate; transform: translateZ(0);">
             <!-- Header Modal -->
             <div class="p-4 sm:p-6 border-b border-slate-800 flex items-center justify-between gap-3 shrink-0">
                 <div class="flex items-center gap-3 min-w-0">
@@ -765,7 +796,7 @@
             </div>
 
             <!-- Body: Panel Konfigurasi GitHub API, Pengelompokan Tab & Grid Kartu (NO SCROLLBAR) -->
-            <div id="master-manager-scroll-body" class="p-4 sm:p-6 overflow-y-auto modal-no-scrollbar flex-1 space-y-4">
+            <div id="master-manager-scroll-body" class="p-4 sm:p-6 overflow-y-auto modal-no-scrollbar modal-scroll-isolated flex-1 space-y-4">
                 <!-- PANEL KONFIGURASI GITHUB REST API (Tersimpan lokal di perangkat Admin saja) -->
                 <div id="github-api-config-panel" class="hidden bg-slate-950/95 border border-slate-700 rounded-2xl p-4 sm:p-5 space-y-3.5">
                     <div class="flex items-center justify-between border-b border-slate-800 pb-2.5">
@@ -908,7 +939,7 @@
     <!-- MODAL 3B: POP-UP EDITOR TAMBAH / EDIT MASTER DATA (TANPA SCROLLBAR)   -->
     <!-- ===================================================================== -->
     <div id="modal-master-editor" class="modal-backdrop-lock fixed inset-0 z-[60] hidden items-center justify-center bg-slate-950/85 backdrop-blur-md p-3 sm:p-4">
-        <div class="glass-panel modal-no-scrollbar rounded-3xl max-w-3xl w-full max-h-[92vh] flex flex-col border border-amber-500/40 shadow-2xl overflow-hidden">
+        <div class="glass-panel modal-no-scrollbar rounded-3xl max-w-3xl w-full max-h-[92vh] flex flex-col border border-amber-500/40 shadow-2xl overflow-hidden" style="isolation: isolate; transform: translateZ(0);">
             <!-- Header Pop-up Edit -->
             <div class="p-4 sm:p-5 border-b border-slate-800 flex items-center justify-between gap-3 shrink-0 bg-slate-900/70">
                 <h4 id="master-form-title" class="font-display text-sm sm:text-base font-bold text-amber-300 flex items-center gap-2 truncate">
@@ -921,7 +952,7 @@
 
             <!-- Form Body & Footer -->
             <form id="master-item-form" onsubmit="submitMasterItemForm(event)" class="flex flex-col flex-1 min-h-0">
-                <div id="master-editor-scroll-body" class="p-4 sm:p-6 overflow-y-auto modal-no-scrollbar flex-1 space-y-4">
+                <div id="master-editor-scroll-body" class="p-4 sm:p-6 overflow-y-auto modal-no-scrollbar modal-scroll-isolated flex-1 space-y-4">
                     <input type="hidden" id="mf-original-id">
 
                     <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
@@ -2247,6 +2278,10 @@
         }
 
         function closeMasterDataManagerModal() {
+            if (typeof activeMasterDragCleanup === 'function') {
+                activeMasterDragCleanup();
+                activeMasterDragCleanup = null;
+            }
             const modal = document.getElementById('modal-master-manager');
             if (!modal) return;
             modal.classList.add('hidden');
@@ -2576,8 +2611,8 @@ window.OTOLAB_MASTER_DATA = ${JSON.stringify(cleanExportData, null, 4)};
                 <div class="master-grid-card group relative bg-slate-900/95 border border-slate-800 hover:border-slate-600/90 rounded-2xl overflow-hidden flex flex-col justify-between select-none" data-mod-id="${escapeHtmlAttr(mod.id)}" data-group-pos="${pos}">
                     <!-- ATAS: Thumbnail, Label, Judul & Info Lainnya -->
                     <div class="flex-1 flex flex-col">
-                        <div class="relative h-32 w-full bg-slate-950 overflow-hidden border-b border-slate-800/80">
-                            <img src="${getModuleThumb(mod)}" alt="${escapeHtmlAttr(mod.title)}" onerror="this.onerror=null;this.src='https://placehold.co/480x270/0f172a/38bdf8?text=OTO';" class="w-full h-full object-cover pointer-events-none">
+                        <div class="relative h-32 w-full bg-slate-950 overflow-hidden border-b border-slate-800/80" style="contain: layout style paint; transform: translateZ(0);">
+                            <img src="${getModuleThumb(mod)}" alt="${escapeHtmlAttr(mod.title)}" loading="lazy" decoding="async" onerror="this.onerror=null;this.src='https://placehold.co/480x270/0f172a/38bdf8?text=OTO';" class="w-full h-full object-cover pointer-events-none">
                             <div class="absolute inset-0 bg-gradient-to-t from-slate-950 via-slate-950/35 to-transparent pointer-events-none"></div>
 
                             <!-- Label Kategori -->
@@ -2689,7 +2724,7 @@ window.OTOLAB_MASTER_DATA = ${JSON.stringify(cleanExportData, null, 4)};
                     .find(el => el.getAttribute('data-mod-id') === droppedModId);
                 if (settledCard) {
                     settledCard.classList.add('master-card-just-dropped');
-                    setTimeout(() => settledCard.classList.remove('master-card-just-dropped'), 400);
+                    setTimeout(() => settledCard.classList.remove('master-card-just-dropped'), 340);
                 }
             }
         }
@@ -2709,35 +2744,74 @@ window.OTOLAB_MASTER_DATA = ${JSON.stringify(cleanExportData, null, 4)};
 
             let dragState = null;
             let autoScrollRaf = null;
+            let moveRaf = null;
+            let cachedRects = null;
+
+            function refreshCachedRects() {
+                const allCards = Array.from(listEl.querySelectorAll('.master-grid-card'));
+                cachedRects = allCards.map(card => ({
+                    card,
+                    rect: card.getBoundingClientRect()
+                }));
+            }
 
             function animateGridFlip(mutateDomFn) {
                 const allCards = Array.from(listEl.querySelectorAll('.master-grid-card'));
                 const firstRects = new Map();
-                allCards.forEach(card => {
-                    firstRects.set(card, card.getBoundingClientRect());
-                });
+                for (let i = 0; i < allCards.length; i++) {
+                    firstRects.set(allCards[i], allCards[i].getBoundingClientRect());
+                }
 
                 mutateDomFn();
 
                 const updatedCards = Array.from(listEl.querySelectorAll('.master-grid-card'));
-                updatedCards.forEach(card => {
-                    if (dragState && card === dragState.card) return;
-                    const first = firstRects.get(card);
-                    if (!first) return;
+                const movedCards = [];
 
+                for (let i = 0; i < updatedCards.length; i++) {
+                    const card = updatedCards[i];
+                    if (dragState && card === dragState.card) continue;
                     card.style.transition = 'none';
                     card.style.transform = '';
+                }
+
+                for (let i = 0; i < updatedCards.length; i++) {
+                    const card = updatedCards[i];
+                    if (dragState && card === dragState.card) continue;
+                    const first = firstRects.get(card);
+                    if (!first) continue;
+
                     const last = card.getBoundingClientRect();
                     const dx = first.left - last.left;
                     const dy = first.top - last.top;
-
                     if (Math.abs(dx) > 0.5 || Math.abs(dy) > 0.5) {
-                        card.style.transform = `translate3d(${dx}px, ${dy}px, 0)`;
-                        void card.offsetWidth;
-                        card.style.transition = 'transform 260ms cubic-bezier(0.22, 1, 0.36, 1)';
+                        movedCards.push({ card, dx, dy });
+                    }
+                }
+
+                for (let i = 0; i < movedCards.length; i++) {
+                    const { card, dx, dy } = movedCards[i];
+                    card.classList.add('master-card-flipping');
+                    card.style.transform = `translate3d(${dx}px, ${dy}px, 0)`;
+                }
+
+                if (movedCards.length > 0) {
+                    void listEl.offsetWidth;
+                    for (let i = 0; i < movedCards.length; i++) {
+                        const { card } = movedCards[i];
+                        card.style.transition = 'transform 240ms cubic-bezier(0.22, 1, 0.36, 1)';
                         card.style.transform = 'translate3d(0, 0, 0)';
                     }
-                });
+                    setTimeout(() => {
+                        for (let i = 0; i < movedCards.length; i++) {
+                            const { card } = movedCards[i];
+                            card.classList.remove('master-card-flipping');
+                            card.style.transition = '';
+                            card.style.transform = '';
+                        }
+                    }, 250);
+                }
+
+                refreshCachedRects();
             }
 
             function runAutoScroll() {
@@ -2757,6 +2831,7 @@ window.OTOLAB_MASTER_DATA = ${JSON.stringify(cleanExportData, null, 4)};
 
                 if (speed !== 0) {
                     scrollContainer.scrollTop += speed;
+                    refreshCachedRects();
                     reorderUnderPointer(dragState.lastX, dragState.lastY);
                 }
                 autoScrollRaf = requestAnimationFrame(runAutoScroll);
@@ -2765,27 +2840,29 @@ window.OTOLAB_MASTER_DATA = ${JSON.stringify(cleanExportData, null, 4)};
             function reorderUnderPointer(clientX, clientY) {
                 if (!dragState || !dragState.started) return;
                 const now = performance.now();
-                if (now - dragState.lastSwapAt < 55) return;
+                if (now - dragState.lastSwapAt < 70) return;
 
-                const allCards = Array.from(listEl.querySelectorAll('.master-grid-card'));
+                if (!cachedRects) refreshCachedRects();
+
                 let targetCard = null;
-
-                for (const candidate of allCards) {
-                    if (candidate === dragState.card) continue;
-                    const rect = candidate.getBoundingClientRect();
+                for (let i = 0; i < cachedRects.length; i++) {
+                    const entry = cachedRects[i];
+                    if (entry.card === dragState.card) continue;
+                    const rect = entry.rect;
                     if (
                         clientX >= rect.left + 8 &&
                         clientX <= rect.right - 8 &&
                         clientY >= rect.top + 8 &&
                         clientY <= rect.bottom - 8
                     ) {
-                        targetCard = candidate;
+                        targetCard = entry.card;
                         break;
                     }
                 }
 
                 if (!targetCard) return;
 
+                const allCards = Array.from(listEl.querySelectorAll('.master-grid-card'));
                 const currentIdx = allCards.indexOf(dragState.card);
                 const targetIdx = allCards.indexOf(targetCard);
                 if (currentIdx === -1 || targetIdx === -1 || currentIdx === targetIdx) return;
@@ -2806,6 +2883,7 @@ window.OTOLAB_MASTER_DATA = ${JSON.stringify(cleanExportData, null, 4)};
 
                 const rect = dragState.card.getBoundingClientRect();
                 const ghost = dragState.card.cloneNode(true);
+                ghost.querySelectorAll('img').forEach(img => { img.loading = 'eager'; });
                 ghost.classList.remove('master-grid-card');
                 ghost.classList.add('master-drag-ghost');
                 ghost.style.left = `${rect.left}px`;
@@ -2821,39 +2899,53 @@ window.OTOLAB_MASTER_DATA = ${JSON.stringify(cleanExportData, null, 4)};
                 dragState.card.classList.add('master-drag-placeholder');
                 document.body.style.cursor = 'grabbing';
 
+                refreshCachedRects();
                 autoScrollRaf = requestAnimationFrame(runAutoScroll);
+            }
+
+            function flushPointerFrame() {
+                moveRaf = null;
+                if (!dragState || !dragState.started) return;
+                const dx = dragState.lastX - dragState.startX;
+                const dy = dragState.lastY - dragState.startY;
+                if (dragState.ghost) {
+                    dragState.ghost.style.transform = `translate3d(${dx}px, ${dy}px, 0) scale(1.03) rotate(0.7deg)`;
+                }
+                reorderUnderPointer(dragState.lastX, dragState.lastY);
             }
 
             function onPointerMove(e) {
                 if (!dragState || e.pointerId !== dragState.pointerId) return;
-                const dx = e.clientX - dragState.startX;
-                const dy = e.clientY - dragState.startY;
+                dragState.lastX = e.clientX;
+                dragState.lastY = e.clientY;
 
                 if (!dragState.started) {
+                    const dx = e.clientX - dragState.startX;
+                    const dy = e.clientY - dragState.startY;
                     if (Math.hypot(dx, dy) < 6) return;
                     startDragVisual();
                 }
 
                 e.preventDefault();
-                dragState.lastX = e.clientX;
-                dragState.lastY = e.clientY;
-
-                if (dragState.ghost) {
-                    dragState.ghost.style.transform = `translate3d(${dx}px, ${dy}px, 0) scale(1.03) rotate(0.7deg)`;
+                if (!moveRaf) {
+                    moveRaf = requestAnimationFrame(flushPointerFrame);
                 }
-
-                reorderUnderPointer(e.clientX, e.clientY);
             }
 
             function finishDrag(cancelled) {
                 if (!dragState) return;
                 const state = dragState;
                 dragState = null;
+                cachedRects = null;
 
                 window.removeEventListener('pointermove', onPointerMove);
                 window.removeEventListener('pointerup', onPointerUp);
                 window.removeEventListener('pointercancel', onPointerCancel);
 
+                if (moveRaf) {
+                    cancelAnimationFrame(moveRaf);
+                    moveRaf = null;
+                }
                 if (autoScrollRaf) {
                     cancelAnimationFrame(autoScrollRaf);
                     autoScrollRaf = null;
@@ -2869,14 +2961,14 @@ window.OTOLAB_MASTER_DATA = ${JSON.stringify(cleanExportData, null, 4)};
                     const ghost = state.ghost;
                     const deltaX = finalRect.left - state.originLeft;
                     const deltaY = finalRect.top - state.originTop;
-                    ghost.style.transition = 'transform 210ms cubic-bezier(0.22, 1, 0.36, 1), opacity 180ms ease';
+                    ghost.style.transition = 'transform 200ms cubic-bezier(0.22, 1, 0.36, 1), opacity 160ms ease';
                     ghost.style.transform = `translate3d(${deltaX}px, ${deltaY}px, 0) scale(1) rotate(0deg)`;
 
                     setTimeout(() => {
                         ghost.remove();
                         state.card.classList.remove('master-drag-placeholder');
                         commitMasterGroupOrderFromDom(modId);
-                    }, 215);
+                    }, 205);
                 } else {
                     if (state.ghost) state.ghost.remove();
                     state.card.classList.remove('master-drag-placeholder');
@@ -2932,7 +3024,9 @@ window.OTOLAB_MASTER_DATA = ${JSON.stringify(cleanExportData, null, 4)};
                 window.removeEventListener('pointermove', onPointerMove);
                 window.removeEventListener('pointerup', onPointerUp);
                 window.removeEventListener('pointercancel', onPointerCancel);
+                if (moveRaf) cancelAnimationFrame(moveRaf);
                 if (autoScrollRaf) cancelAnimationFrame(autoScrollRaf);
+                cachedRects = null;
                 document.body.style.cursor = '';
                 document.querySelectorAll('.master-drag-ghost').forEach(el => el.remove());
             };
@@ -3092,12 +3186,16 @@ window.OTOLAB_MASTER_DATA = ${JSON.stringify(cleanExportData, null, 4)};
 
             modal.classList.remove('hidden');
             modal.classList.add('flex');
+            const managerModal = document.getElementById('modal-master-manager');
+            if (managerModal) managerModal.classList.add('pointer-events-none', 'modal-underlay-paused');
             if (scrollBody) scrollBody.scrollTop = 0;
             syncBodyScrollLock();
         }
 
         function closeMasterFormEditor() {
             const modal = document.getElementById('modal-master-editor');
+            const managerModal = document.getElementById('modal-master-manager');
+            if (managerModal) managerModal.classList.remove('pointer-events-none', 'modal-underlay-paused');
             if (!modal) return;
             modal.classList.add('hidden');
             modal.classList.remove('flex');
