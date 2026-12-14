@@ -141,6 +141,50 @@
         ::-webkit-scrollbar-thumb:hover {
             background: #334155;
         }
+        /* Smooth Drag & Drop untuk Kartu Master Data */
+        .master-grid-card {
+            transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1),
+                        box-shadow 0.22s ease,
+                        border-color 0.22s ease,
+                        opacity 0.2s ease;
+            will-change: transform;
+        }
+        .master-grid-card:hover {
+            transform: translateY(-2px);
+        }
+        .master-drag-placeholder {
+            opacity: 0.28 !important;
+            transform: scale(0.96) !important;
+            border-style: dashed !important;
+            border-color: rgba(6, 182, 212, 0.75) !important;
+            background: rgba(6, 182, 212, 0.06) !important;
+            box-shadow: inset 0 0 0 1px rgba(6, 182, 212, 0.25) !important;
+        }
+        .master-drag-placeholder > * {
+            opacity: 0.35;
+        }
+        .master-drag-ghost {
+            position: fixed;
+            z-index: 9999;
+            pointer-events: none;
+            margin: 0 !important;
+            transform-origin: center center;
+            box-shadow: 0 24px 48px -12px rgba(6, 182, 212, 0.35), 0 0 0 1.5px rgba(34, 211, 238, 0.65);
+            will-change: transform;
+        }
+        @keyframes masterDropSettle {
+            0% {
+                transform: scale(1.03);
+                box-shadow: 0 0 0 2px rgba(34, 211, 238, 0.65);
+            }
+            100% {
+                transform: scale(1);
+                box-shadow: 0 0 0 0 rgba(34, 211, 238, 0);
+            }
+        }
+        .master-card-just-dropped {
+            animation: masterDropSettle 0.38s cubic-bezier(0.22, 1, 0.36, 1);
+        }
     </style>
 </head>
 <body class="min-h-screen flex flex-col bg-tech-grid bg-grid-pattern selection:bg-cyan-500 selection:text-slate-950">
@@ -671,7 +715,7 @@
     <!-- MODAL 3: MANAJEMEN MASTER DATA MODUL & GITHUB API (NO SCROLLBAR)      -->
     <!-- ===================================================================== -->
     <div id="modal-master-manager" class="modal-backdrop-lock fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/85 backdrop-blur-md p-3 sm:p-4">
-        <div class="glass-panel rounded-3xl max-w-4xl w-full max-h-[92vh] flex flex-col border border-slate-700 shadow-2xl overflow-hidden">
+        <div class="glass-panel rounded-3xl max-w-5xl w-full max-h-[92vh] flex flex-col border border-slate-700 shadow-2xl overflow-hidden">
             <!-- Header Modal -->
             <div class="p-4 sm:p-6 border-b border-slate-800 flex items-center justify-between gap-3 shrink-0">
                 <div class="flex items-center gap-3 min-w-0">
@@ -720,8 +764,8 @@
                 </button>
             </div>
 
-            <!-- Body: Panel Konfigurasi GitHub API, Daftar Item, atau Form Tambah/Edit (NO SCROLLBAR) -->
-            <div class="p-4 sm:p-6 overflow-y-auto modal-no-scrollbar flex-1 space-y-4">
+            <!-- Body: Panel Konfigurasi GitHub API, Pengelompokan Tab & Grid Kartu (NO SCROLLBAR) -->
+            <div id="master-manager-scroll-body" class="p-4 sm:p-6 overflow-y-auto modal-no-scrollbar flex-1 space-y-4">
                 <!-- PANEL KONFIGURASI GITHUB REST API (Tersimpan lokal di perangkat Admin saja) -->
                 <div id="github-api-config-panel" class="hidden bg-slate-950/95 border border-slate-700 rounded-2xl p-4 sm:p-5 space-y-3.5">
                     <div class="flex items-center justify-between border-b border-slate-800 pb-2.5">
@@ -780,17 +824,104 @@
                     </span>
                 </div>
 
-                <!-- FORM TAMBAH / EDIT MODUL (Tersembunyi secara default) -->
-                <form id="master-item-form" onsubmit="submitMasterItemForm(event)" class="hidden bg-slate-900/95 border border-amber-500/40 rounded-2xl p-4 sm:p-5 space-y-4">
-                    <div class="flex items-center justify-between border-b border-slate-800 pb-3">
-                        <h4 id="master-form-title" class="font-display text-sm sm:text-base font-bold text-amber-300 flex items-center gap-2">
-                            <i class="fa-solid fa-pen-to-square"></i> Tambah Modul Baru
-                        </h4>
-                        <button type="button" onclick="closeMasterFormEditor()" class="text-xs text-slate-400 hover:text-white px-2.5 py-1 rounded-lg bg-slate-800 cursor-pointer">
-                            Batal
+                <!-- PENGELOMPOKAN TAB MASTER DATA (X OTO, XI TKR, SIMULASI) -->
+                <div class="bg-slate-900/75 border border-slate-800 rounded-2xl p-2 space-y-2">
+                    <div id="master-group-tabs" class="grid grid-cols-1 sm:grid-cols-3 gap-2" role="tablist" aria-label="Kelompok Master Data">
+                        <button type="button" role="tab" aria-selected="true" id="master-tab-x-oto" onclick="switchMasterGroupTab('x-oto')" class="flex items-center justify-between gap-2.5 px-3.5 py-2.5 rounded-xl bg-gradient-to-r from-cyan-500/20 to-blue-600/15 border border-cyan-500/50 text-left transition-all shadow-md shadow-cyan-500/10 cursor-pointer">
+                            <div class="flex items-center gap-2.5 min-w-0">
+                                <div id="master-tab-icon-x-oto" class="w-8 h-8 rounded-lg bg-cyan-500 text-slate-950 flex items-center justify-center text-xs shrink-0 transition">
+                                    <i class="fa-solid fa-wrench"></i>
+                                </div>
+                                <div class="min-w-0">
+                                    <div class="font-display font-bold text-xs text-white truncate">Modul Kelas X OTO</div>
+                                    <div class="text-[10px] text-cyan-300/80 truncate">Dasar Teknik Otomotif</div>
+                                </div>
+                            </div>
+                            <span id="master-tab-count-x-oto" class="px-2 py-0.5 rounded-lg bg-cyan-500 text-slate-950 font-display font-bold text-[11px] shrink-0">0</span>
+                        </button>
+
+                        <button type="button" role="tab" aria-selected="false" id="master-tab-xi-tkr" onclick="switchMasterGroupTab('xi-tkr')" class="flex items-center justify-between gap-2.5 px-3.5 py-2.5 rounded-xl bg-slate-950/65 hover:bg-slate-800/80 border border-slate-800 text-left transition-all cursor-pointer">
+                            <div class="flex items-center gap-2.5 min-w-0">
+                                <div id="master-tab-icon-xi-tkr" class="w-8 h-8 rounded-lg bg-slate-800 text-amber-400 border border-slate-700 flex items-center justify-center text-xs shrink-0 transition">
+                                    <i class="fa-solid fa-car-side"></i>
+                                </div>
+                                <div class="min-w-0">
+                                    <div class="font-display font-bold text-xs text-slate-200 truncate">Modul Kelas XI TKR</div>
+                                    <div class="text-[10px] text-slate-400 truncate">Teknik Kendaraan Ringan</div>
+                                </div>
+                            </div>
+                            <span id="master-tab-count-xi-tkr" class="px-2 py-0.5 rounded-lg bg-slate-800 text-slate-300 border border-slate-700 font-display font-bold text-[11px] shrink-0">0</span>
+                        </button>
+
+                        <button type="button" role="tab" aria-selected="false" id="master-tab-simulasi" onclick="switchMasterGroupTab('simulasi')" class="flex items-center justify-between gap-2.5 px-3.5 py-2.5 rounded-xl bg-slate-950/65 hover:bg-slate-800/80 border border-slate-800 text-left transition-all cursor-pointer">
+                            <div class="flex items-center gap-2.5 min-w-0">
+                                <div id="master-tab-icon-simulasi" class="w-8 h-8 rounded-lg bg-slate-800 text-emerald-400 border border-slate-700 flex items-center justify-center text-xs shrink-0 transition">
+                                    <i class="fa-solid fa-cube"></i>
+                                </div>
+                                <div class="min-w-0">
+                                    <div class="font-display font-bold text-xs text-slate-200 truncate">Simulasi Interaktif</div>
+                                    <div class="text-[10px] text-slate-400 truncate">Lab CAD 3D & CBT</div>
+                                </div>
+                            </div>
+                            <span id="master-tab-count-simulasi" class="px-2 py-0.5 rounded-lg bg-slate-800 text-slate-300 border border-slate-700 font-display font-bold text-[11px] shrink-0">0</span>
                         </button>
                     </div>
+                    <div class="flex flex-wrap items-center justify-between gap-2 px-1.5 pt-0.5 text-[11px] text-slate-400">
+                        <span id="master-active-group-info">Menampilkan kelompok aktif agar ringan di browser.</span>
+                        <span class="flex items-center gap-1.5 text-cyan-300/90">
+                            <i class="fa-solid fa-grip-vertical text-[10px]"></i>
+                            <span>Seret &amp; lepas kartu (drag &amp; drop) untuk mengatur urutan</span>
+                        </span>
+                    </div>
+                </div>
 
+                <!-- DAFTAR ITEM MASTER DATA BERBENTUK KOTAK/GRID (Hanya kelompok aktif) -->
+                <div id="master-items-list" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5">
+                    <!-- Rendered dynamically via JS -->
+                </div>
+
+                <!-- Empty State Kelompok Kosong -->
+                <div id="master-empty-group" class="hidden bg-slate-900/70 border border-dashed border-slate-700 rounded-2xl p-8 text-center">
+                    <div class="w-12 h-12 mx-auto mb-3 rounded-2xl bg-slate-800 text-slate-400 flex items-center justify-center text-lg">
+                        <i class="fa-solid fa-box-open"></i>
+                    </div>
+                    <p class="text-xs sm:text-sm font-semibold text-white mb-1">Belum Ada Data di Kelompok Ini</p>
+                    <p class="text-[11px] text-slate-400 mb-4">Klik tombol di bawah untuk menambahkan modul baru ke kategori yang dipilih.</p>
+                    <button type="button" onclick="openMasterFormEditor(null)" class="px-4 py-2 rounded-xl bg-cyan-500 hover:bg-cyan-400 text-slate-950 font-bold text-xs inline-flex items-center gap-1.5 transition cursor-pointer">
+                        <i class="fa-solid fa-plus"></i>
+                        <span>Tambah Modul di Kategori Ini</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Footer Modal -->
+            <div class="p-4 sm:px-6 border-t border-slate-800 bg-slate-900/60 flex items-center justify-between gap-3 shrink-0">
+                <span class="text-[11px] text-slate-400">Hanya dapat diakses oleh akun Guru/Admin terdaftar.</span>
+                <button type="button" onclick="closeMasterDataManagerModal()" class="px-5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-white text-xs font-semibold transition cursor-pointer">
+                    Selesai & Tutup
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- MODAL 3B: POP-UP EDITOR TAMBAH / EDIT MASTER DATA (TANPA SCROLLBAR)   -->
+    <!-- ===================================================================== -->
+    <div id="modal-master-editor" class="modal-backdrop-lock fixed inset-0 z-[60] hidden items-center justify-center bg-slate-950/85 backdrop-blur-md p-3 sm:p-4">
+        <div class="glass-panel modal-no-scrollbar rounded-3xl max-w-3xl w-full max-h-[92vh] flex flex-col border border-amber-500/40 shadow-2xl overflow-hidden">
+            <!-- Header Pop-up Edit -->
+            <div class="p-4 sm:p-5 border-b border-slate-800 flex items-center justify-between gap-3 shrink-0 bg-slate-900/70">
+                <h4 id="master-form-title" class="font-display text-sm sm:text-base font-bold text-amber-300 flex items-center gap-2 truncate">
+                    <i class="fa-solid fa-pen-to-square"></i> Tambah Modul Baru
+                </h4>
+                <button type="button" onclick="closeMasterFormEditor()" class="w-9 h-9 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 flex items-center justify-center shrink-0 transition cursor-pointer" title="Tutup Editor">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+
+            <!-- Form Body & Footer -->
+            <form id="master-item-form" onsubmit="submitMasterItemForm(event)" class="flex flex-col flex-1 min-h-0">
+                <div id="master-editor-scroll-body" class="p-4 sm:p-6 overflow-y-auto modal-no-scrollbar flex-1 space-y-4">
                     <input type="hidden" id="mf-original-id">
 
                     <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
@@ -888,30 +1019,18 @@
                         <label class="block text-[11px] font-semibold text-slate-300 mb-1">Daftar Topik / Kompetensi (1 baris = 1 poin silabus)</label>
                         <textarea id="mf-topics" rows="4" placeholder="Konstruksi Master Cylinder & Booster Rem&#10;Mekanisme Rem Cakram & Tromol&#10;Prosedur Bleeding Minyak Rem" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:border-cyan-500"></textarea>
                     </div>
-
-                    <div class="flex items-center justify-end gap-2 pt-2">
-                        <button type="button" onclick="closeMasterFormEditor()" class="px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs font-semibold transition cursor-pointer">
-                            Batal
-                        </button>
-                        <button type="submit" class="px-5 py-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-xs shadow transition cursor-pointer">
-                            <i class="fa-solid fa-floppy-disk mr-1"></i> Simpan ke Master Data
-                        </button>
-                    </div>
-                </form>
-
-                <!-- DAFTAR ITEM MASTER DATA -->
-                <div id="master-items-list" class="space-y-2.5">
-                    <!-- Rendered dynamically via JS -->
                 </div>
-            </div>
 
-            <!-- Footer Modal -->
-            <div class="p-4 sm:px-6 border-t border-slate-800 bg-slate-900/60 flex items-center justify-between gap-3 shrink-0">
-                <span class="text-[11px] text-slate-400">Hanya dapat diakses oleh akun Guru/Admin terdaftar.</span>
-                <button type="button" onclick="closeMasterDataManagerModal()" class="px-5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-white text-xs font-semibold transition cursor-pointer">
-                    Selesai & Tutup
-                </button>
-            </div>
+                <!-- Footer Tombol Simpan & Batal -->
+                <div class="p-4 sm:px-6 border-t border-slate-800 bg-slate-900/70 flex items-center justify-end gap-2.5 shrink-0">
+                    <button type="button" onclick="closeMasterFormEditor()" class="px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs font-semibold transition cursor-pointer">
+                        Batal
+                    </button>
+                    <button type="submit" class="px-5 py-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-xs shadow transition cursor-pointer">
+                        <i class="fa-solid fa-floppy-disk mr-1"></i> Simpan ke Master Data
+                    </button>
+                </div>
+            </form>
         </div>
     </div>
 
@@ -1311,6 +1430,7 @@
         let customThumbs = {};
         let activeMainSlide = 'materi'; // 'materi' | 'simulasi'
         let activeClassTab = 'x-oto';   // 'x-oto' | 'xi-tkr'
+        let activeMasterGroupTab = 'x-oto'; // 'x-oto' | 'xi-tkr' | 'simulasi'
         let currentSearch = '';
         let activeModalModuleId = null;
 
@@ -1320,6 +1440,7 @@
                 'modal-detail',
                 'modal-exam-guide',
                 'modal-master-manager',
+                'modal-master-editor',
                 'modal-google-login',
                 'modal-user-profile'
             ];
@@ -2041,6 +2162,10 @@
         function openMasterEditorFromDetail() {
             const modId = activeModalModuleId;
             closeDetailModal();
+            if (modId) {
+                const mod = modulesData.find(m => m.id === modId);
+                if (mod && mod.group) activeMasterGroupTab = mod.group;
+            }
             openMasterDataManagerModal();
             if (modId) {
                 openMasterFormEditor(modId);
@@ -2349,49 +2474,468 @@ window.OTOLAB_MASTER_DATA = ${JSON.stringify(cleanExportData, null, 4)};
             }
         }
 
-        function renderMasterManagerList() {
-            const listEl = document.getElementById('master-items-list');
-            const totalBadge = document.getElementById('master-total-badge');
-            if (totalBadge) totalBadge.textContent = `${modulesData.length} Item`;
-            if (!listEl) return;
+        function switchMasterGroupTab(groupKey) {
+            if (!['x-oto', 'xi-tkr', 'simulasi'].includes(groupKey)) {
+                groupKey = 'x-oto';
+            }
+            activeMasterGroupTab = groupKey;
+            renderMasterManagerList();
+        }
 
-            const groupColors = {
-                'x-oto': 'bg-cyan-500/15 text-cyan-300 border-cyan-500/35',
-                'xi-tkr': 'bg-amber-500/15 text-amber-300 border-amber-500/35',
-                'simulasi': 'bg-emerald-500/15 text-emerald-300 border-emerald-500/35'
+        function updateMasterGroupTabStyles(counts) {
+            const configs = {
+                'x-oto': {
+                    activeBtn: 'flex items-center justify-between gap-2.5 px-3.5 py-2.5 rounded-xl bg-gradient-to-r from-cyan-500/20 to-blue-600/15 border border-cyan-500/50 text-left transition-all shadow-md shadow-cyan-500/10 cursor-pointer',
+                    activeIcon: 'w-8 h-8 rounded-lg bg-cyan-500 text-slate-950 flex items-center justify-center text-xs shrink-0 transition',
+                    activeBadge: 'px-2 py-0.5 rounded-lg bg-cyan-500 text-slate-950 font-display font-bold text-[11px] shrink-0',
+                    inactiveIcon: 'w-8 h-8 rounded-lg bg-slate-800 text-cyan-400 border border-slate-700 flex items-center justify-center text-xs shrink-0 transition',
+                    infoText: 'Menampilkan kelompok Modul Kelas X OTO (Dasar Teknik Otomotif).'
+                },
+                'xi-tkr': {
+                    activeBtn: 'flex items-center justify-between gap-2.5 px-3.5 py-2.5 rounded-xl bg-gradient-to-r from-amber-500/20 to-orange-600/15 border border-amber-500/50 text-left transition-all shadow-md shadow-amber-500/10 cursor-pointer',
+                    activeIcon: 'w-8 h-8 rounded-lg bg-amber-500 text-slate-950 flex items-center justify-center text-xs shrink-0 transition',
+                    activeBadge: 'px-2 py-0.5 rounded-lg bg-amber-500 text-slate-950 font-display font-bold text-[11px] shrink-0',
+                    inactiveIcon: 'w-8 h-8 rounded-lg bg-slate-800 text-amber-400 border border-slate-700 flex items-center justify-center text-xs shrink-0 transition',
+                    infoText: 'Menampilkan kelompok Modul Kelas XI TKR (Teknik Kendaraan Ringan).'
+                },
+                'simulasi': {
+                    activeBtn: 'flex items-center justify-between gap-2.5 px-3.5 py-2.5 rounded-xl bg-gradient-to-r from-emerald-500/20 to-teal-600/15 border border-emerald-500/50 text-left transition-all shadow-md shadow-emerald-500/10 cursor-pointer',
+                    activeIcon: 'w-8 h-8 rounded-lg bg-emerald-500 text-slate-950 flex items-center justify-center text-xs shrink-0 transition',
+                    activeBadge: 'px-2 py-0.5 rounded-lg bg-emerald-500 text-slate-950 font-display font-bold text-[11px] shrink-0',
+                    inactiveIcon: 'w-8 h-8 rounded-lg bg-slate-800 text-emerald-400 border border-slate-700 flex items-center justify-center text-xs shrink-0 transition',
+                    infoText: 'Menampilkan kelompok Simulasi Interaktif (Lab CAD 3D & CBT).'
+                }
             };
 
-            listEl.innerHTML = modulesData.map((mod, idx) => `
-                <div class="bg-slate-900/90 border border-slate-800 hover:border-slate-700 rounded-2xl p-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3 transition">
-                    <div class="flex items-center gap-3 min-w-0">
-                        <img src="${getModuleThumb(mod)}" alt="${mod.title}" onerror="this.onerror=null;this.src='https://placehold.co/160x100/0f172a/38bdf8?text=OTO';" class="w-16 h-12 rounded-xl object-cover border border-slate-700 shrink-0">
-                        <div class="min-w-0">
-                            <div class="flex flex-wrap items-center gap-1.5 mb-1">
-                                <span class="text-[10px] font-bold px-2 py-0.5 rounded border ${groupColors[mod.group] || groupColors['x-oto']}">${mod.classLabel}</span>
-                                <code class="text-[10px] text-cyan-400 bg-slate-950 px-1.5 py-0.5 rounded border border-slate-800 truncate max-w-[180px]">${getModuleFile(mod)}</code>
+            const inactiveBtn = 'flex items-center justify-between gap-2.5 px-3.5 py-2.5 rounded-xl bg-slate-950/65 hover:bg-slate-800/80 border border-slate-800 text-left transition-all cursor-pointer';
+            const inactiveBadge = 'px-2 py-0.5 rounded-lg bg-slate-800 text-slate-300 border border-slate-700 font-display font-bold text-[11px] shrink-0';
+
+            ['x-oto', 'xi-tkr', 'simulasi'].forEach(key => {
+                const btn = document.getElementById(`master-tab-${key}`);
+                const iconEl = document.getElementById(`master-tab-icon-${key}`);
+                const countEl = document.getElementById(`master-tab-count-${key}`);
+                const cfg = configs[key];
+                const isActive = activeMasterGroupTab === key;
+
+                if (btn) {
+                    btn.setAttribute('aria-selected', isActive ? 'true' : 'false');
+                    btn.className = isActive ? cfg.activeBtn : inactiveBtn;
+                }
+                if (iconEl) iconEl.className = isActive ? cfg.activeIcon : cfg.inactiveIcon;
+                if (countEl) {
+                    countEl.textContent = `${counts[key] ?? 0}`;
+                    countEl.className = isActive ? cfg.activeBadge : inactiveBadge;
+                }
+            });
+
+            const infoEl = document.getElementById('master-active-group-info');
+            if (infoEl && configs[activeMasterGroupTab]) {
+                infoEl.textContent = configs[activeMasterGroupTab].infoText;
+            }
+        }
+
+        function renderMasterManagerList() {
+            const listEl = document.getElementById('master-items-list');
+            const emptyEl = document.getElementById('master-empty-group');
+            const totalBadge = document.getElementById('master-total-badge');
+            if (totalBadge) totalBadge.textContent = `${modulesData.length} Item Total`;
+
+            const counts = {
+                'x-oto': modulesData.filter(m => m.group === 'x-oto').length,
+                'xi-tkr': modulesData.filter(m => m.group === 'xi-tkr').length,
+                'simulasi': modulesData.filter(m => m.group === 'simulasi').length
+            };
+            updateMasterGroupTabStyles(counts);
+
+            if (!listEl) return;
+
+            const groupItems = modulesData.filter(m => m.group === activeMasterGroupTab);
+
+            if (groupItems.length === 0) {
+                listEl.innerHTML = '';
+                listEl.classList.add('hidden');
+                if (emptyEl) emptyEl.classList.remove('hidden');
+                return;
+            }
+
+            listEl.classList.remove('hidden');
+            if (emptyEl) emptyEl.classList.add('hidden');
+
+            const groupColors = {
+                'x-oto': 'bg-cyan-500/20 text-cyan-300 border-cyan-500/40',
+                'xi-tkr': 'bg-amber-500/20 text-amber-300 border-amber-500/40',
+                'simulasi': 'bg-emerald-500/20 text-emerald-300 border-emerald-500/40'
+            };
+            const accentIcons = {
+                'x-oto': 'text-cyan-400',
+                'xi-tkr': 'text-amber-400',
+                'simulasi': 'text-emerald-400'
+            };
+
+            listEl.innerHTML = groupItems.map((mod, pos) => `
+                <div class="master-grid-card group relative bg-slate-900/95 border border-slate-800 hover:border-slate-600/90 rounded-2xl overflow-hidden flex flex-col justify-between select-none" data-mod-id="${escapeHtmlAttr(mod.id)}" data-group-pos="${pos}">
+                    <!-- ATAS: Thumbnail, Label, Judul & Info Lainnya -->
+                    <div class="flex-1 flex flex-col">
+                        <div class="relative h-32 w-full bg-slate-950 overflow-hidden border-b border-slate-800/80">
+                            <img src="${getModuleThumb(mod)}" alt="${escapeHtmlAttr(mod.title)}" onerror="this.onerror=null;this.src='https://placehold.co/480x270/0f172a/38bdf8?text=OTO';" class="w-full h-full object-cover pointer-events-none">
+                            <div class="absolute inset-0 bg-gradient-to-t from-slate-950 via-slate-950/35 to-transparent pointer-events-none"></div>
+
+                            <!-- Label Kategori -->
+                            <div class="absolute top-2.5 left-2.5 max-w-[62%] pointer-events-none">
+                                <span class="inline-block truncate max-w-full text-[10px] font-bold px-2 py-0.5 rounded-lg border backdrop-blur-md ${groupColors[mod.group] || groupColors['x-oto']}">${mod.classLabel}</span>
                             </div>
-                            <h5 class="text-xs sm:text-sm font-bold text-white truncate">${mod.title}</h5>
-                            <p class="text-[11px] text-slate-400 truncate">${mod.subtitle}</p>
+
+                            <!-- Handle Drag & Drop -->
+                            <div class="master-drag-handle touch-none cursor-grab active:cursor-grabbing absolute top-2.5 right-2.5 px-2 py-1 rounded-lg bg-slate-900/85 hover:bg-slate-800 border border-slate-700/80 text-slate-300 hover:text-cyan-300 text-[10px] font-bold flex items-center gap-1 backdrop-blur-md transition" title="Seret untuk mengubah urutan">
+                                <i class="fa-solid fa-grip-vertical"></i>
+                                <span class="master-order-badge">#${pos + 1}</span>
+                            </div>
+
+                            <!-- Target File HTML -->
+                            <div class="absolute bottom-2 left-2.5 right-2.5 flex items-center pointer-events-none">
+                                <code class="text-[10px] text-cyan-300 bg-slate-950/85 px-2 py-0.5 rounded-md border border-slate-700/80 truncate max-w-full backdrop-blur-sm">${getModuleFile(mod)}</code>
+                            </div>
+                        </div>
+
+                        <div class="p-3.5 flex-1 flex flex-col justify-between gap-2.5">
+                            <div>
+                                <h5 class="text-xs sm:text-sm font-bold text-white leading-snug line-clamp-2 mb-1">${mod.title}</h5>
+                                <p class="text-[11px] text-slate-400 line-clamp-1">${mod.subtitle}</p>
+                            </div>
+
+                            <div class="flex flex-wrap items-center gap-1.5">
+                                <span class="px-2 py-0.5 rounded-md bg-slate-950 border border-slate-800 text-[10px] text-slate-300 flex items-center gap-1">
+                                    <i class="fa-solid ${mod.icon || 'fa-gears'} text-[9px] ${accentIcons[mod.group] || accentIcons['x-oto']}"></i>
+                                    <span>${(mod.topics || []).length} Topik</span>
+                                </span>
+                                <span class="px-2 py-0.5 rounded-md bg-slate-950 border border-slate-800 text-[10px] text-slate-300">
+                                    ${(mod.highlights || []).length} Sorotan
+                                </span>
+                                ${mod.actionType === 'exam-guide' ? `<span class="px-2 py-0.5 rounded-md bg-amber-500/10 border border-amber-500/30 text-[10px] text-amber-300">PIN Exam</span>` : ''}
+                            </div>
                         </div>
                     </div>
 
-                    <div class="flex items-center gap-1.5 self-end sm:self-center shrink-0">
-                        <button type="button" onclick="moveMasterItem(${idx}, -1)" ${idx === 0 ? 'disabled' : ''} class="w-8 h-8 rounded-xl bg-slate-800 hover:bg-slate-700 disabled:opacity-35 text-slate-300 flex items-center justify-center text-xs transition cursor-pointer" title="Geser Naik">
-                            <i class="fa-solid fa-arrow-up"></i>
-                        </button>
-                        <button type="button" onclick="moveMasterItem(${idx}, 1)" ${idx === modulesData.length - 1 ? 'disabled' : ''} class="w-8 h-8 rounded-xl bg-slate-800 hover:bg-slate-700 disabled:opacity-35 text-slate-300 flex items-center justify-center text-xs transition cursor-pointer" title="Geser Turun">
-                            <i class="fa-solid fa-arrow-down"></i>
-                        </button>
-                        <button type="button" onclick="openMasterFormEditor('${mod.id}')" class="px-3 h-8 rounded-xl bg-cyan-500/15 hover:bg-cyan-500/25 text-cyan-300 border border-cyan-500/35 text-xs font-semibold flex items-center gap-1.5 transition cursor-pointer">
-                            <i class="fa-solid fa-pen"></i>
-                            <span>Edit</span>
-                        </button>
-                        <button type="button" onclick="deleteMasterItem('${mod.id}')" class="w-8 h-8 rounded-xl bg-rose-500/15 hover:bg-rose-500/25 text-rose-300 border border-rose-500/35 flex items-center justify-center text-xs transition cursor-pointer" title="Hapus Modul">
-                            <i class="fa-solid fa-trash"></i>
-                        </button>
+                    <!-- BAWAH: Tombol Up, Down, Edit & Hapus -->
+                    <div class="px-3 py-2.5 border-t border-slate-800/90 bg-slate-950/60 flex items-center justify-between gap-1.5">
+                        <div class="flex items-center gap-1.5">
+                            <button type="button" onclick="moveMasterItem('${escapeHtmlAttr(mod.id)}', -1)" ${pos === 0 ? 'disabled' : ''} class="w-8 h-8 rounded-xl bg-slate-800 hover:bg-slate-700 disabled:opacity-30 disabled:cursor-not-allowed text-slate-300 flex items-center justify-center text-xs transition cursor-pointer" title="Geser Naik">
+                                <i class="fa-solid fa-arrow-up"></i>
+                            </button>
+                            <button type="button" onclick="moveMasterItem('${escapeHtmlAttr(mod.id)}', 1)" ${pos === groupItems.length - 1 ? 'disabled' : ''} class="w-8 h-8 rounded-xl bg-slate-800 hover:bg-slate-700 disabled:opacity-30 disabled:cursor-not-allowed text-slate-300 flex items-center justify-center text-xs transition cursor-pointer" title="Geser Turun">
+                                <i class="fa-solid fa-arrow-down"></i>
+                            </button>
+                        </div>
+                        <div class="flex items-center gap-1.5">
+                            <button type="button" onclick="openMasterFormEditor('${escapeHtmlAttr(mod.id)}')" class="px-3 h-8 rounded-xl bg-cyan-500/15 hover:bg-cyan-500/25 text-cyan-300 border border-cyan-500/35 text-xs font-semibold flex items-center gap-1.5 transition cursor-pointer" title="Edit Data Modul">
+                                <i class="fa-solid fa-pen text-[11px]"></i>
+                                <span>Edit</span>
+                            </button>
+                            <button type="button" onclick="deleteMasterItem('${escapeHtmlAttr(mod.id)}')" class="w-8 h-8 rounded-xl bg-rose-500/15 hover:bg-rose-500/25 text-rose-300 border border-rose-500/35 flex items-center justify-center text-xs transition cursor-pointer" title="Hapus Modul">
+                                <i class="fa-solid fa-trash text-[11px]"></i>
+                            </button>
+                        </div>
                     </div>
                 </div>
             `).join('');
+
+            initMasterGridDragAndDrop();
+        }
+
+        // =========================================================================
+        // DRAG & DROP KARTU MASTER DATA DENGAN ANIMASI VISUAL FLIP YANG MULUS
+        // =========================================================================
+        let activeMasterDragCleanup = null;
+
+        function commitMasterGroupOrderFromDom(droppedModId) {
+            const listEl = document.getElementById('master-items-list');
+            if (!listEl) return;
+
+            const orderedIds = Array.from(listEl.querySelectorAll('.master-grid-card'))
+                .map(el => el.getAttribute('data-mod-id'))
+                .filter(Boolean);
+
+            const groupIndices = [];
+            const itemById = {};
+            modulesData.forEach((mod, idx) => {
+                if (mod.group === activeMasterGroupTab) {
+                    groupIndices.push(idx);
+                    itemById[mod.id] = mod;
+                }
+            });
+
+            if (orderedIds.length !== groupIndices.length) return;
+
+            const reorderedGroupItems = orderedIds.map(id => itemById[id]).filter(Boolean);
+            if (reorderedGroupItems.length !== groupIndices.length) return;
+
+            const currentOrderIds = groupIndices.map(i => modulesData[i].id);
+            const changed = orderedIds.some((id, idx) => id !== currentOrderIds[idx]);
+
+            groupIndices.forEach((globalIdx, pos) => {
+                modulesData[globalIdx] = reorderedGroupItems[pos];
+            });
+
+            if (changed) {
+                persistMasterData();
+                renderAllSections();
+                showToast('Urutan modul berhasil diperbarui!');
+            }
+
+            renderMasterManagerList();
+
+            if (droppedModId) {
+                const settledCard = Array.from(document.querySelectorAll('#master-items-list .master-grid-card'))
+                    .find(el => el.getAttribute('data-mod-id') === droppedModId);
+                if (settledCard) {
+                    settledCard.classList.add('master-card-just-dropped');
+                    setTimeout(() => settledCard.classList.remove('master-card-just-dropped'), 400);
+                }
+            }
+        }
+
+        function initMasterGridDragAndDrop() {
+            if (typeof activeMasterDragCleanup === 'function') {
+                activeMasterDragCleanup();
+                activeMasterDragCleanup = null;
+            }
+
+            const listEl = document.getElementById('master-items-list');
+            const scrollContainer = document.getElementById('master-manager-scroll-body');
+            if (!listEl) return;
+
+            const cards = listEl.querySelectorAll('.master-grid-card');
+            if (cards.length < 2) return;
+
+            let dragState = null;
+            let autoScrollRaf = null;
+
+            function animateGridFlip(mutateDomFn) {
+                const allCards = Array.from(listEl.querySelectorAll('.master-grid-card'));
+                const firstRects = new Map();
+                allCards.forEach(card => {
+                    firstRects.set(card, card.getBoundingClientRect());
+                });
+
+                mutateDomFn();
+
+                const updatedCards = Array.from(listEl.querySelectorAll('.master-grid-card'));
+                updatedCards.forEach(card => {
+                    if (dragState && card === dragState.card) return;
+                    const first = firstRects.get(card);
+                    if (!first) return;
+
+                    card.style.transition = 'none';
+                    card.style.transform = '';
+                    const last = card.getBoundingClientRect();
+                    const dx = first.left - last.left;
+                    const dy = first.top - last.top;
+
+                    if (Math.abs(dx) > 0.5 || Math.abs(dy) > 0.5) {
+                        card.style.transform = `translate3d(${dx}px, ${dy}px, 0)`;
+                        void card.offsetWidth;
+                        card.style.transition = 'transform 260ms cubic-bezier(0.22, 1, 0.36, 1)';
+                        card.style.transform = 'translate3d(0, 0, 0)';
+                    }
+                });
+            }
+
+            function runAutoScroll() {
+                if (!dragState || !dragState.started || !scrollContainer) {
+                    autoScrollRaf = null;
+                    return;
+                }
+                const box = scrollContainer.getBoundingClientRect();
+                const edgeZone = 56;
+                let speed = 0;
+
+                if (dragState.lastY < box.top + edgeZone) {
+                    speed = -Math.ceil(((box.top + edgeZone) - dragState.lastY) / 5);
+                } else if (dragState.lastY > box.bottom - edgeZone) {
+                    speed = Math.ceil((dragState.lastY - (box.bottom - edgeZone)) / 5);
+                }
+
+                if (speed !== 0) {
+                    scrollContainer.scrollTop += speed;
+                    reorderUnderPointer(dragState.lastX, dragState.lastY);
+                }
+                autoScrollRaf = requestAnimationFrame(runAutoScroll);
+            }
+
+            function reorderUnderPointer(clientX, clientY) {
+                if (!dragState || !dragState.started) return;
+                const now = performance.now();
+                if (now - dragState.lastSwapAt < 55) return;
+
+                const allCards = Array.from(listEl.querySelectorAll('.master-grid-card'));
+                let targetCard = null;
+
+                for (const candidate of allCards) {
+                    if (candidate === dragState.card) continue;
+                    const rect = candidate.getBoundingClientRect();
+                    if (
+                        clientX >= rect.left + 8 &&
+                        clientX <= rect.right - 8 &&
+                        clientY >= rect.top + 8 &&
+                        clientY <= rect.bottom - 8
+                    ) {
+                        targetCard = candidate;
+                        break;
+                    }
+                }
+
+                if (!targetCard) return;
+
+                const currentIdx = allCards.indexOf(dragState.card);
+                const targetIdx = allCards.indexOf(targetCard);
+                if (currentIdx === -1 || targetIdx === -1 || currentIdx === targetIdx) return;
+
+                dragState.lastSwapAt = now;
+                animateGridFlip(() => {
+                    if (currentIdx < targetIdx) {
+                        listEl.insertBefore(dragState.card, targetCard.nextSibling);
+                    } else {
+                        listEl.insertBefore(dragState.card, targetCard);
+                    }
+                });
+            }
+
+            function startDragVisual() {
+                if (!dragState || dragState.started) return;
+                dragState.started = true;
+
+                const rect = dragState.card.getBoundingClientRect();
+                const ghost = dragState.card.cloneNode(true);
+                ghost.classList.remove('master-grid-card');
+                ghost.classList.add('master-drag-ghost');
+                ghost.style.left = `${rect.left}px`;
+                ghost.style.top = `${rect.top}px`;
+                ghost.style.width = `${rect.width}px`;
+                ghost.style.height = `${rect.height}px`;
+                ghost.style.transform = 'translate3d(0, 0, 0) scale(1.03) rotate(0.7deg)';
+                document.body.appendChild(ghost);
+
+                dragState.ghost = ghost;
+                dragState.originLeft = rect.left;
+                dragState.originTop = rect.top;
+                dragState.card.classList.add('master-drag-placeholder');
+                document.body.style.cursor = 'grabbing';
+
+                autoScrollRaf = requestAnimationFrame(runAutoScroll);
+            }
+
+            function onPointerMove(e) {
+                if (!dragState || e.pointerId !== dragState.pointerId) return;
+                const dx = e.clientX - dragState.startX;
+                const dy = e.clientY - dragState.startY;
+
+                if (!dragState.started) {
+                    if (Math.hypot(dx, dy) < 6) return;
+                    startDragVisual();
+                }
+
+                e.preventDefault();
+                dragState.lastX = e.clientX;
+                dragState.lastY = e.clientY;
+
+                if (dragState.ghost) {
+                    dragState.ghost.style.transform = `translate3d(${dx}px, ${dy}px, 0) scale(1.03) rotate(0.7deg)`;
+                }
+
+                reorderUnderPointer(e.clientX, e.clientY);
+            }
+
+            function finishDrag(cancelled) {
+                if (!dragState) return;
+                const state = dragState;
+                dragState = null;
+
+                window.removeEventListener('pointermove', onPointerMove);
+                window.removeEventListener('pointerup', onPointerUp);
+                window.removeEventListener('pointercancel', onPointerCancel);
+
+                if (autoScrollRaf) {
+                    cancelAnimationFrame(autoScrollRaf);
+                    autoScrollRaf = null;
+                }
+                document.body.style.cursor = '';
+
+                if (!state.started) return;
+
+                const modId = state.card.getAttribute('data-mod-id');
+                const finalRect = state.card.getBoundingClientRect();
+
+                if (state.ghost && !cancelled) {
+                    const ghost = state.ghost;
+                    const deltaX = finalRect.left - state.originLeft;
+                    const deltaY = finalRect.top - state.originTop;
+                    ghost.style.transition = 'transform 210ms cubic-bezier(0.22, 1, 0.36, 1), opacity 180ms ease';
+                    ghost.style.transform = `translate3d(${deltaX}px, ${deltaY}px, 0) scale(1) rotate(0deg)`;
+
+                    setTimeout(() => {
+                        ghost.remove();
+                        state.card.classList.remove('master-drag-placeholder');
+                        commitMasterGroupOrderFromDom(modId);
+                    }, 215);
+                } else {
+                    if (state.ghost) state.ghost.remove();
+                    state.card.classList.remove('master-drag-placeholder');
+                    commitMasterGroupOrderFromDom(null);
+                }
+            }
+
+            function onPointerUp(e) {
+                if (!dragState || e.pointerId !== dragState.pointerId) return;
+                finishDrag(false);
+            }
+
+            function onPointerCancel(e) {
+                if (!dragState || e.pointerId !== dragState.pointerId) return;
+                finishDrag(true);
+            }
+
+            function onPointerDown(e) {
+                if (e.button !== 0 && e.pointerType === 'mouse') return;
+                if (e.target.closest('button, a, input, select, textarea')) return;
+
+                const card = e.target.closest('.master-grid-card');
+                if (!card || !listEl.contains(card)) return;
+
+                // Pada perangkat sentuh, wajib mulai dari grip handle agar scroll tetap lancar
+                if (e.pointerType === 'touch' && !e.target.closest('.master-drag-handle')) {
+                    return;
+                }
+
+                dragState = {
+                    card,
+                    pointerId: e.pointerId,
+                    startX: e.clientX,
+                    startY: e.clientY,
+                    lastX: e.clientX,
+                    lastY: e.clientY,
+                    originLeft: 0,
+                    originTop: 0,
+                    started: false,
+                    ghost: null,
+                    lastSwapAt: 0
+                };
+
+                window.addEventListener('pointermove', onPointerMove, { passive: false });
+                window.addEventListener('pointerup', onPointerUp);
+                window.addEventListener('pointercancel', onPointerCancel);
+            }
+
+            listEl.addEventListener('pointerdown', onPointerDown);
+
+            activeMasterDragCleanup = () => {
+                listEl.removeEventListener('pointerdown', onPointerDown);
+                window.removeEventListener('pointermove', onPointerMove);
+                window.removeEventListener('pointerup', onPointerUp);
+                window.removeEventListener('pointercancel', onPointerCancel);
+                if (autoScrollRaf) cancelAnimationFrame(autoScrollRaf);
+                document.body.style.cursor = '';
+                document.querySelectorAll('.master-drag-ghost').forEach(el => el.remove());
+            };
         }
 
         // =========================================================================
@@ -2499,21 +3043,21 @@ window.OTOLAB_MASTER_DATA = ${JSON.stringify(cleanExportData, null, 4)};
         }
 
         function openMasterFormEditor(modId) {
-            const form = document.getElementById('master-item-form');
+            const modal = document.getElementById('modal-master-editor');
+            const scrollBody = document.getElementById('master-editor-scroll-body');
             const formTitle = document.getElementById('master-form-title');
-            if (!form) return;
-            form.classList.remove('hidden');
+            if (!modal) return;
 
             if (!modId) {
+                const defaultGroup = ['x-oto', 'xi-tkr', 'simulasi'].includes(activeMasterGroupTab) ? activeMasterGroupTab : 'x-oto';
                 formTitle.innerHTML = '<i class="fa-solid fa-plus-circle"></i> Tambah Modul / Simulasi Baru';
                 document.getElementById('mf-original-id').value = '';
-                document.getElementById('mf-group').value = 'x-oto';
-                document.getElementById('mf-classLabel').value = 'Kelas X OTO';
-                document.getElementById('mf-badgeColor').value = 'cyan';
+                document.getElementById('mf-group').value = defaultGroup;
+                syncFormCategoryDefaults();
                 document.getElementById('mf-title').value = '';
                 document.getElementById('mf-subtitle').value = '';
                 document.getElementById('mf-defaultFile').value = '';
-                document.getElementById('mf-icon').value = 'fa-gears';
+                document.getElementById('mf-icon').value = defaultGroup === 'simulasi' ? 'fa-cube' : 'fa-gears';
                 document.getElementById('mf-actionType').value = 'link';
                 document.getElementById('mf-thumbnail').value = 'https://images.unsplash.com/photo-1486262715619-67b85e0b08d3?auto=format&fit=crop&w=900&q=80';
                 document.getElementById('mf-desc').value = '';
@@ -2521,8 +3065,8 @@ window.OTOLAB_MASTER_DATA = ${JSON.stringify(cleanExportData, null, 4)};
                 document.getElementById('mf-hint').value = '';
                 document.getElementById('mf-topics').value = '';
                 renderHighlightEditorRows([
-                    { label: 'Kategori', value: 'Kelas X OTO' },
-                    { label: 'Format', value: 'Modul Interaktif' },
+                    { label: 'Kategori', value: document.getElementById('mf-classLabel').value },
+                    { label: 'Format', value: defaultGroup === 'simulasi' ? 'Lab Virtual' : 'Modul Interaktif' },
                     { label: 'Evaluasi', value: '20 Soal CBT' }
                 ]);
             } else {
@@ -2546,12 +3090,18 @@ window.OTOLAB_MASTER_DATA = ${JSON.stringify(cleanExportData, null, 4)};
                 renderHighlightEditorRows(mod.highlights || []);
             }
 
-            form.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+            if (scrollBody) scrollBody.scrollTop = 0;
+            syncBodyScrollLock();
         }
 
         function closeMasterFormEditor() {
-            const form = document.getElementById('master-item-form');
-            if (form) form.classList.add('hidden');
+            const modal = document.getElementById('modal-master-editor');
+            if (!modal) return;
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+            syncBodyScrollLock();
         }
 
         function submitMasterItemForm(e) {
@@ -2621,6 +3171,7 @@ window.OTOLAB_MASTER_DATA = ${JSON.stringify(cleanExportData, null, 4)};
                 modulesData.push(itemPayload);
             }
 
+            activeMasterGroupTab = group;
             persistMasterData();
             try {
                 localStorage.setItem('otolab_custom_paths_v2', JSON.stringify(customPaths));
@@ -2644,13 +3195,31 @@ window.OTOLAB_MASTER_DATA = ${JSON.stringify(cleanExportData, null, 4)};
             showToast('Item dihapus dari master data.');
         }
 
-        function moveMasterItem(index, direction) {
+        function moveMasterItem(modIdOrIdx, direction) {
             if (!isUserAdmin(currentUser)) return;
-            const targetIdx = index + direction;
-            if (targetIdx < 0 || targetIdx >= modulesData.length) return;
-            const temp = modulesData[index];
-            modulesData[index] = modulesData[targetIdx];
-            modulesData[targetIdx] = temp;
+            if (typeof modIdOrIdx === 'string') {
+                const targetItem = modulesData.find(m => m.id === modIdOrIdx);
+                if (!targetItem) return;
+                const groupIndices = [];
+                modulesData.forEach((m, i) => {
+                    if (m.group === targetItem.group) groupIndices.push(i);
+                });
+                const pos = groupIndices.findIndex(i => modulesData[i].id === modIdOrIdx);
+                const targetPos = pos + direction;
+                if (pos === -1 || targetPos < 0 || targetPos >= groupIndices.length) return;
+
+                const idxA = groupIndices[pos];
+                const idxB = groupIndices[targetPos];
+                const temp = modulesData[idxA];
+                modulesData[idxA] = modulesData[idxB];
+                modulesData[idxB] = temp;
+            } else {
+                const targetIdx = modIdOrIdx + direction;
+                if (targetIdx < 0 || targetIdx >= modulesData.length) return;
+                const temp = modulesData[modIdOrIdx];
+                modulesData[modIdOrIdx] = modulesData[targetIdx];
+                modulesData[targetIdx] = temp;
+            }
             persistMasterData();
             renderMasterManagerList();
             renderAllSections();
@@ -2729,12 +3298,18 @@ window.OTOLAB_MASTER_DATA = ${JSON.stringify(cleanExportData, null, 4)};
             if (e.target.id === 'modal-detail') closeDetailModal();
             if (e.target.id === 'modal-exam-guide') closeExamGuideModal();
             if (e.target.id === 'modal-master-manager') closeMasterDataManagerModal();
+            if (e.target.id === 'modal-master-editor') closeMasterFormEditor();
             if (e.target.id === 'modal-google-login') closeLoginModal();
             if (e.target.id === 'modal-user-profile') closeUserProfileModal();
         });
 
         window.addEventListener('keydown', (e) => {
             if (e.key === 'Escape') {
+                const masterEditorModal = document.getElementById('modal-master-editor');
+                if (masterEditorModal && !masterEditorModal.classList.contains('hidden')) {
+                    closeMasterFormEditor();
+                    return;
+                }
                 closeDetailModal();
                 closeExamGuideModal();
                 closeMasterDataManagerModal();
@@ -2753,6 +3328,7 @@ window.OTOLAB_MASTER_DATA = ${JSON.stringify(cleanExportData, null, 4)};
         window.closeExamGuideModal = closeExamGuideModal;
         window.openMasterDataManagerModal = openMasterDataManagerModal;
         window.closeMasterDataManagerModal = closeMasterDataManagerModal;
+        window.switchMasterGroupTab = switchMasterGroupTab;
         window.openMasterFormEditor = openMasterFormEditor;
         window.closeMasterFormEditor = closeMasterFormEditor;
         window.addHighlightEditorRow = addHighlightEditorRow;
